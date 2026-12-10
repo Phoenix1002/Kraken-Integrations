@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at center, #03152e 0%, #010814 75%, #00040a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: #ffffff;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Optimizat pentru NZXT Kraken Elite 2023 (640x640px, ecran circular complet) */
+  .dial {
+    position: relative;
+    width: 97vmin;
+    height: 97vmin;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  svg.ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(135deg);
+  }
+
+  .ring-fill { filter: drop-shadow(0 0 0.55px rgba(170,90,255,.45)); }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    width: 89%;
+    height: 85%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 0.5%;
+  }
+
+  .liquid-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .droplet {
+    width: 4.5vmin;
+    height: 4.5vmin;
+    fill: #00d2ff;
+    filter: drop-shadow(0 0 5px rgba(0, 210, 255, 0.6));
+    margin-bottom: 0.3vmin;
+  }
+
+  .liquid-temp {
+    display: flex;
+    align-items: flex-start;
+    line-height: 0.92;
+    font-weight: 800;
+    font-size: 14.2vmin;
+    letter-spacing: -0.4vmin;
+    text-shadow: 0 2px 12px rgba(0, 160, 255, 0.25);
+  }
+
+  .liquid-temp span.unit {
+    font-size: 4.7vmin;
+    font-weight: 700;
+    color: #00c3ff;
+    margin-left: 1vmin;
+    margin-top: 1.2vmin;
+  }
+
+  .grid {
+    position: relative;
+    width: 94%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5vmin;
+    margin-top: 3.6vmin;
+  }
+
+  /* Bara verticală puțin mai groasă și mai vizibilă dintre coloana CPU și coloana GPU */
+  .grid::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 4%;
+    bottom: 4%;
+    width: 0.65vmin;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: linear-gradient(
+      to bottom,
+      rgba(77, 166, 255, 0.08) 0%,
+      rgba(77, 166, 255, 0.55) 22%,
+      rgba(77, 166, 255, 0.55) 78%,
+      rgba(77, 166, 255, 0.08) 100%
+    );
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .badge {
+    font-size: 4.5vmin;
+    font-weight: 800;
+    letter-spacing: 0.18vmin;
+    padding: 0.6vmin 2.7vmin;
+    border-radius: 999px;
+    margin-bottom: 1.2vmin;
+    text-transform: uppercase;
+  }
+
+  .badge-amd {
+    color: #ff4d4d;
+    border: 0.48vmin solid #e02424;
+    background: rgba(224, 36, 36, 0.16);
+    box-shadow: 0 0 10px rgba(224, 36, 36, 0.35);
+  }
+
+  .badge-nvidia {
+    color: #76b900;
+    border: 0.48vmin solid #76b900;
+    background: rgba(118, 185, 0, 0.16);
+    box-shadow: 0 0 10px rgba(118, 185, 0, 0.35);
+  }
+
+  .main-val {
+    font-size: 12.8vmin;
+    font-weight: 800;
+    line-height: 0.98;
+  }
+
+  .sub-val {
+    font-size: 5.2vmin;
+    font-weight: 700;
+    color: #d8ecff;
+    margin-top: 0.4vmin;
+  }
+
+  .bottom-stat {
+    margin-top: 2.2vmin;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bottom-label {
+    font-size: 4vmin;
+    font-weight: 800;
+    letter-spacing: 0.22vmin;
+    color: #4da6ff;
+    text-transform: uppercase;
+  }
+
+  .bottom-num {
+    font-size: 6.2vmin;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.05;
+  }
+</style>
+</head>
+<body>
+  <div class="dial">
+    <svg class="ring" viewBox="0 0 100 100">
+      <g id="loadArc" class="ring-fill"></g>
+    </svg>
+
+    <div class="content">
+      <div class="liquid-section">
+        <svg class="droplet" viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+        <div class="liquid-temp">
+          <span id="liqTemp">28</span><span class="unit">°C</span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="col">
+          <div class="badge badge-amd">AMD</div>
+          <div class="main-val"><span id="cpuTemp">40</span>°</div>
+          <div class="sub-val"><span id="cpuLoad">1</span>%</div>
+          <div class="bottom-stat">
+            <div class="bottom-label">CLOCK</div>
+            <div class="bottom-num" id="cpuFreq">5.2GHz</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="badge badge-nvidia">NVIDIA</div>
+          <div class="main-val"><span id="gpuTemp">30</span>°</div>
+          <div class="sub-val"><span id="gpuLoad">0</span>%</div>
+          <div class="bottom-stat">
+            <div class="bottom-label">RAM</div>
+            <div class="bottom-num"><span id="ramLoad">24</span>%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let currentCpuLoad = 1;
+  let currentGpuLoad = 0;
+  let targetLoad = 0;
+  let displayedLoad = 0;
+  let lastFrame = 0;
+  const arc = document.getElementById('loadArc');
+  const segments = 180;
+  const ns = 'http://www.w3.org/2000/svg';
+  const palette = [[0,[0,245,255]],[0.48,[139,69,255]],[0.80,[139,69,255]],[1,[255,40,170]]];
+  function colorAt(p) {
+    const i = p <= .48 ? 0 : p <= .80 ? 1 : 2;
+    const [a,c] = palette[i], [b,d] = palette[i+1];
+    const f = (p-a)/(b-a);
+    return 'rgb('+c.map((v,j)=>Math.round(v+(d[j]-v)*f)).join(',')+')';
+  }
+  const teeth = Array.from({length:segments},(_,i)=>{
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('fill',colorAt((i+.5)/segments));
+    arc.appendChild(path); return path;
+  });
+  function updateRing(loadPct) {
+    targetLoad = Math.max(0, Math.min(1, loadPct / 100));
+  }
+  function animateRing(now) {
+    const dt = lastFrame ? Math.min(50, now-lastFrame) : 16.67;
+    lastFrame=now;
+    displayedLoad += (targetLoad-displayedLoad)*(1-Math.exp(-dt/110));
+    if(Math.abs(targetLoad-displayedLoad)<.0001) displayedLoad=targetLoad;
+    const t=now/1000, full=Math.PI*1.5, end=displayedLoad*segments;
+    const point=(r,a)=>`${(50+r*Math.cos(a)).toFixed(3)},${(50+r*Math.sin(a)).toFixed(3)}`;
+    for(let i=0;i<segments;i++) {
+      const p=teeth[i];
+      if(i>=end) { if(p.hasAttribute('d')) p.removeAttribute('d'); continue; }
+      const a=i/segments*full, b=Math.min(i+1,end)/segments*full, m=(a+b)/2;
+      const motion=.5+.3*Math.sin(i*1.73-t*8)+.2*Math.sin(i*.61+t*5);
+      const spike=.65+1.65*motion;
+      p.setAttribute('d',`M${point(47.8,a)} L${point(47.8+spike,m)} L${point(47.8,b)} L${point(45.3,b)} L${point(45.3-spike*.65,m)} L${point(45.3,a)} Z`);
+    }
+    requestAnimationFrame(animateRing);
+  }
+  updateRing(Math.max(currentCpuLoad, currentGpuLoad));
+  requestAnimationFrame(animateRing);
+
+  window.nzxt = {
+    v1: {
+      onMonitoringDataUpdate: (data) => {
+        const { cpus, gpus, ram, kraken } = data;
+
+        if (kraken && typeof kraken.liquidTemperature === 'number') {
+          document.getElementById('liqTemp').textContent = Math.round(kraken.liquidTemperature);
+        }
+
+        if (cpus && cpus.length > 0) {
+          const cpu = cpus[0];
+          if (typeof cpu.temperature === 'number') {
+            document.getElementById('cpuTemp').textContent = Math.round(cpu.temperature);
+          }
+          if (typeof cpu.load === 'number') {
+            currentCpuLoad = Math.round(cpu.load * 100);
+            document.getElementById('cpuLoad').textContent = currentCpuLoad;
+          }
+          if (typeof cpu.frequency === 'number') {
+            document.getElementById('cpuFreq').textContent = (cpu.frequency / 1000).toFixed(1) + 'GHz';
+          }
+        }
+
+        if (gpus && gpus.length > 0) {
+          const gpu = gpus.find(g => g.name && g.name.toLowerCase().includes('nvidia')) || gpus[0];
+          if (typeof gpu.temperature === 'number') {
+            document.getElementById('gpuTemp').textContent = Math.round(gpu.temperature);
+          }
+          if (typeof gpu.load === 'number') {
+            currentGpuLoad = Math.round(gpu.load * 100);
+            document.getElementById('gpuLoad').textContent = currentGpuLoad;
+          }
+        }
+
+        updateRing(Math.max(currentCpuLoad, currentGpuLoad));
+
+        if (ram && typeof ram.inUse === 'number' && typeof ram.totalSize === 'number') {
+          const ramPct = Math.round((ram.inUse / ram.totalSize) * 100);
+          document.getElementById('ramLoad').textContent = ramPct;
+        }
+      }
+    }
+  };
+</script>
+</body>
+</html>
